@@ -73,7 +73,8 @@ async function getExchangeRates() {
         AUD: data.rates.AUD,
         CAD: data.rates.CAD,
         CNY: data.rates.CNY,
-        GBP: data.rates.GBP
+        GBP: data.rates.GBP,
+        BRL: data.rates.BRL
       };
       _exchangeRatesExpiry = now + 30 * 60 * 1000;
       console.log('汇率已更新:', _exchangeRates);
@@ -82,7 +83,7 @@ async function getExchangeRates() {
   } catch (e) {
     console.warn('汇率获取失败，使用默认值', e);
   }
-  return _exchangeRates || { EUR: 0.92, AUD: 1.53, CAD: 1.36, GBP: 0.79, CNY: 7.25 };
+  return _exchangeRates || { EUR: 0.92, AUD: 1.53, CAD: 1.36, GBP: 0.79, CNY: 7.25, BRL: 5.4 };
 }
 
 // 更新结算货币汇率显示
@@ -2730,10 +2731,10 @@ async function appendCurrency(currency) {
   const rates = await getExchangeRates();
   const rate = rates[currency];
   if (!rate) { showToast('汇率获取失败', 'error'); return; }
-  const symbol = { EUR: '€', AUD: 'A$', CAD: 'C$', GBP: '£' }[currency];
-  // 先清除之前的所有换算后缀（匹配 =€, =A$, =C$ 开头的数字）
+  const symbol = { EUR: '€', AUD: 'A$', CAD: 'C$', GBP: '£', BRL: 'R$' }[currency];
+  // 先清除之前的所有换算后缀（匹配 =€, =A$, =C$, =£, =R$ 开头的数字）
   el.querySelectorAll('div.text-sm.font-mono').forEach(div => {
-    div.textContent = div.textContent.replace(/=(?:€|A\$|C\$|£)[\d\.]+/g, '');
+    div.textContent = div.textContent.replace(/=(?:A\$|C\$|R\$|€|£)[\d\.]+/g, '');
   });
   // 再追加新币种换算
   el.querySelectorAll('div.text-sm.font-mono').forEach(div => {
@@ -2779,7 +2780,7 @@ function updateSummary(el, currency, rate) {
   if (count === 0) return;
   const existing = el.querySelector('.quote-summary');
   if (existing) existing.remove();
-  const labels = { USD: ['USD', ''], EUR: ['€', 'EUR'], AUD: ['A$', 'AUD'], CAD: ['C$', 'CAD'], GBP: ['£', 'GBP'] };
+  const labels = { USD: ['USD', ''], EUR: ['€', 'EUR'], AUD: ['A$', 'AUD'], CAD: ['C$', 'CAD'], GBP: ['£', 'GBP'], BRL: ['R$', 'BRL'] };
   const [sym, code] = labels[currency] || ['USD', ''];
   const displayTotal = currency === 'USD' ? totalUSD : (totalUSD * rate).toFixed(2);
   const displayLabel = currency === 'USD' ? 'USD' : `${code}`;
